@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,6 +39,8 @@ const WeatherApp = () => {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const { toast } = useToast();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const containerRefCurrent = () => containerRef.current;
 
   // Get weather background class based on conditions
   const weatherBackground = useMemo(() => {
@@ -99,7 +102,7 @@ const WeatherApp = () => {
   };
 
   // Load weather data for coordinates
-  const loadWeatherData = async (lat: number, lon: number) => {
+  const loadWeatherData = useCallback(async (lat: number, lon: number) => {
     setLoading(true);
     try {
       const [weatherData, forecastData, airQualityData] = await Promise.all([
@@ -126,10 +129,10 @@ const WeatherApp = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   // Get current location weather
-  const getCurrentLocationWeather = async () => {
+  const getCurrentLocationWeather = useCallback(async () => {
     try {
       setLoading(true);
       const position = await weatherService.getCurrentPosition();
@@ -144,7 +147,7 @@ const WeatherApp = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [loadWeatherData, toast]);
 
   // Search locations
   const handleSearch = async (query: string) => {
@@ -192,7 +195,86 @@ const WeatherApp = () => {
   // Load current location weather on mount
   useEffect(() => {
     getCurrentLocationWeather();
-  }, []);
+  }, [/* intentionally run once on mount */]);
+
+  // Portal component for search results
+  function SearchResultsPortal({
+    containerSelector,
+    results,
+    onSelect,
+    onClose,
+  }: {
+    containerSelector: () => HTMLDivElement | null;
+    results: LocationData[];
+    onSelect: (loc: LocationData) => void;
+    onClose?: () => void;
+  }) {
+    const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
+    const portalRef = useRef<HTMLDivElement | null>(null);
+
+    useLayoutEffect(() => {
+      const update = () => {
+        const el = containerSelector();
+        if (!el) return setPos(null);
+        const rect = el.getBoundingClientRect();
+        setPos({ left: rect.left + window.scrollX, top: rect.bottom + window.scrollY + 6, width: rect.width });
+      };
+
+      update();
+      window.addEventListener('resize', update);
+      window.addEventListener('scroll', update, true);
+      return () => {
+        window.removeEventListener('resize', update);
+        window.removeEventListener('scroll', update, true);
+      };
+    }, [containerSelector, results]);
+
+    useEffect(() => {
+      const handleKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          if (onClose) onClose();
+        }
+      };
+
+      const handleDown = (ev: MouseEvent) => {
+        const portalEl = portalRef.current;
+        if (!portalEl) return;
+        const target = ev.target as Node;
+        if (!portalEl.contains(target) && !containerSelector()?.contains(target)) {
+          if (onClose) onClose();
+        }
+      };
+
+      document.addEventListener('keydown', handleKey);
+      document.addEventListener('mousedown', handleDown);
+      return () => {
+        document.removeEventListener('keydown', handleKey);
+        document.removeEventListener('mousedown', handleDown);
+      };
+    }, [onClose, containerSelector]);
+
+    if (!pos) return null;
+
+    return createPortal(
+      <div ref={portalRef} style={{ position: 'absolute', left: pos.left, top: pos.top, width: pos.width, zIndex: 2147483647 }}>
+        <div className="bg-card border border-card-border rounded-lg shadow-2xl">
+          {results.map((location, index) => (
+            <button
+              key={index}
+              onClick={() => onSelect(location)}
+              className="w-full text-left px-4 py-2 hover:bg-muted transition-colors text-card-foreground first:rounded-t-lg last:rounded-b-lg"
+            >
+              <div className="font-medium">{location.name}</div>
+              <div className="text-sm text-muted-foreground">
+                {location.state && `${location.state}, `}{location.country}
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>,
+      document.body
+    );
+  }
 
   // Search debounce
   useEffect(() => {
@@ -212,30 +294,24 @@ const WeatherApp = () => {
             <h1 className="text-3xl font-bold text-white">WeatherPro</h1>
             
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-              <div className="relative">
+              <div className="relative" ref={containerRef}>
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   placeholder="Search city..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card-glass border-card-border text-white placeholder:text-gray-400 w-full sm:w-64"
+                  className="pl-10 pr-4 bg-card-glass border-card-border text-white placeholder:text-gray-400 w-full sm:w-64 rounded-full py-2"
                 />
                 
+                {/* Search dropdown rendered into a portal to avoid clipping/stacking context issues */}
++
                 {searchResults.length > 0 && (
-                  <div className="absolute top-full mt-1 w-full bg-card border border-card-border rounded-lg shadow-2xl z-[9999]">
-                    {searchResults.map((location, index) => (
-                      <button
-                        key={index}
-                        onClick={() => selectLocation(location)}
-                        className="w-full text-left px-4 py-2 hover:bg-muted transition-colors text-card-foreground first:rounded-t-lg last:rounded-b-lg"
-                      >
-                        <div className="font-medium">{location.name}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {location.state && `${location.state}, `}{location.country}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                  <SearchResultsPortal
+                    containerSelector={() => containerRef.current}
+                    results={searchResults}
+                    onSelect={selectLocation}
+                    onClose={() => setSearchResults([])}
+                  />
                 )}
               </div>
               
