@@ -571,13 +571,14 @@ const WeatherApp = () => {
                     <CardTitle className="text-white">Next 24 Hours</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="flex gap-3 overflow-x-auto py-2">
-            {oneCallHourly24 && oneCallHourly24.length ? (
-            oneCallHourly24.map((h: OneCallHourly, i: number) => (
-              <div key={i} className="min-w-[90px] sm:min-w-[80px] flex-shrink-0 glass-card p-3 rounded-lg text-center">
-                            <div className="text-sm text-gray-200">{new Date(h.dt * 1000).toLocaleTimeString([], { hour: '2-digit' })}</div>
-                            <div className="text-lg font-bold text-white">{Math.round(h.temp)}°</div>
-                            <div className="text-sm text-gray-300 capitalize">{h.weather?.[0]?.main}</div>
+                    {/* Mobile: horizontal scroll (flex). Desktop: 8-column grid, each tile fills its column so there's no scrollbar and no wasted space. */}
+                    <div className="flex gap-3 overflow-x-auto py-2 md:grid md:grid-cols-4 md:grid-rows-2 md:gap-3 md:overflow-x-visible">
+                      {oneCallHourly24 && oneCallHourly24.length ? (
+                        oneCallHourly24.map((h: OneCallHourly, i: number) => (
+                          <div key={i} className="min-w-[110px] sm:min-w-[100px] min-h-[110px] flex-shrink-0 glass-card p-4 rounded-lg text-center md:min-w-0 md:w-full md:h-40 flex flex-col items-center justify-center">
+                            <div className="text-sm text-gray-200 mb-2">{new Date(h.dt * 1000).toLocaleTimeString([], { hour: '2-digit' })}</div>
+                            <div className="text-3xl md:text-4xl font-bold text-white">{Math.round(h.temp)}°</div>
+                            <div className="text-sm md:text-base text-gray-300 capitalize mt-2">{h.weather?.[0]?.main}</div>
                           </div>
                         ))
                       ) : (
