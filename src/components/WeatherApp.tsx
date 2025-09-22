@@ -27,13 +27,17 @@ import {
   type WeatherData, 
   type ForecastData, 
   type AirQualityData, 
-  type LocationData 
+  type LocationData,
+  type OneCallHourly,
+  type OneCallAlert
 } from '@/services/weatherService';
 
 const WeatherApp = () => {
   const [currentWeather, setCurrentWeather] = useState<WeatherData | null>(null);
   const [forecast, setForecast] = useState<ForecastData | null>(null);
   const [airQuality, setAirQuality] = useState<AirQualityData | null>(null);
+  const [oneCallHourly24, setOneCallHourly24] = useState<OneCallHourly[] | null>(null);
+  const [govAlerts, setGovAlerts] = useState<OneCallAlert[] | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<LocationData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -114,6 +118,64 @@ const WeatherApp = () => {
       setCurrentWeather(weatherData);
       setForecast(forecastData);
       setAirQuality(airQualityData);
+      // fetch OneCall hourly and alerts
+      try {
+        const hourly = await weatherService.getHourly24(lat, lon);
+        // If OneCall returned useful hourly data, use it. Otherwise we'll fallback
+        // to deriving an approximate 24h series from the 3-hour forecast entries.
+        if (hourly && hourly.length) {
+          setOneCallHourly24(hourly);
+        } else if (forecastData && forecastData.list && forecastData.list.length) {
+          // derive ~24h from forecast (8 * 3h = 24h)
+          const derived = forecastData.list.slice(0, 8).map((f) => ({
+            dt: f.dt,
+            temp: f.main.temp,
+            feels_like: f.main.feels_like,
+            pressure: f.main.pressure,
+            humidity: f.main.humidity,
+            dew_point: 0,
+            clouds: f.clouds.all,
+            visibility: f.visibility,
+            wind_speed: f.wind.speed,
+            wind_deg: f.wind.deg,
+            weather: f.weather,
+            pop: f.pop,
+          }));
+          setOneCallHourly24(derived as OneCallHourly[]);
+        } else {
+          setOneCallHourly24(null);
+        }
+      } catch (e) {
+        console.warn('OneCall hourly fetch failed', e);
+        // fallback to forecast-derived hourly
+        if (forecastData && forecastData.list && forecastData.list.length) {
+          const derived = forecastData.list.slice(0, 8).map((f) => ({
+            dt: f.dt,
+            temp: f.main.temp,
+            feels_like: f.main.feels_like,
+            pressure: f.main.pressure,
+            humidity: f.main.humidity,
+            dew_point: 0,
+            clouds: f.clouds.all,
+            visibility: f.visibility,
+            wind_speed: f.wind.speed,
+            wind_deg: f.wind.deg,
+            weather: f.weather,
+            pop: f.pop,
+          }));
+          setOneCallHourly24(derived as OneCallHourly[]);
+        } else {
+          setOneCallHourly24(null);
+        }
+      }
+
+      try {
+        const alerts = await weatherService.getGovernmentAlerts(lat, lon);
+        setGovAlerts(alerts);
+      } catch (e) {
+        console.warn('OneCall alerts fetch failed', e);
+        setGovAlerts(null);
+      }
       
       toast({
         title: "Weather updated",
@@ -465,10 +527,10 @@ const WeatherApp = () => {
               </CardContent>
             </Card>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* 5-Day Forecast */}
-              {forecast && (
-                <Card className="glass-card border-card-border">
+              {forecast && (<> 
+                <Card className="glass-card border-card-border w-full">
                   <CardHeader>
                     <CardTitle className="text-white">5-Day Forecast</CardTitle>
                   </CardHeader>
@@ -503,7 +565,51 @@ const WeatherApp = () => {
                     </div>
                   </CardContent>
                 </Card>
-              )}
+                {/* Hourly 24h */}
+                <Card className="glass-card border-card-border w-full">
+                  <CardHeader>
+                    <CardTitle className="text-white">Next 24 Hours</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex gap-3 overflow-x-auto py-2">
+            {oneCallHourly24 && oneCallHourly24.length ? (
+            oneCallHourly24.map((h: OneCallHourly, i: number) => (
+              <div key={i} className="min-w-[90px] sm:min-w-[80px] flex-shrink-0 glass-card p-3 rounded-lg text-center">
+                            <div className="text-sm text-gray-200">{new Date(h.dt * 1000).toLocaleTimeString([], { hour: '2-digit' })}</div>
+                            <div className="text-lg font-bold text-white">{Math.round(h.temp)}°</div>
+                            <div className="text-sm text-gray-300 capitalize">{h.weather?.[0]?.main}</div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-gray-300">Hourly data not available</div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Government Alerts */}
+                <Card className="glass-card border-card-border w-full">
+                  <CardHeader>
+                    <CardTitle className="text-white">Government Alerts</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      {govAlerts && govAlerts.length ? (
+                    <div className="space-y-3">
+                      {govAlerts.map((a: OneCallAlert, idx: number) => (
+                        <div key={idx} className="p-3 glass-card rounded-lg">
+                            <div className="font-semibold text-white">{a.event || 'Alert'}</div>
+                            <div className="text-sm text-gray-300">{a.sender_name}</div>
+                            <div className="text-sm text-gray-200 mt-2 whitespace-pre-wrap">{a.description}</div>
+                            <div className="text-xs text-gray-300 mt-1">Valid: {new Date((a.start||0)*1000).toLocaleString()} — {new Date((a.end||0)*1000).toLocaleString()}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-gray-300">No active government alerts</div>
+                    )}
+                  </CardContent>
+                </Card>
+              </>)}
 
               {/* Air Quality */}
               {airQuality && (

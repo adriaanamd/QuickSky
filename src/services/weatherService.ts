@@ -138,6 +138,39 @@ export interface LocationData {
   state?: string;
 }
 
+export interface OneCallAlert {
+  sender_name?: string;
+  event?: string;
+  start?: number;
+  end?: number;
+  description?: string;
+  tags?: string[];
+}
+
+export interface OneCallHourly {
+  dt: number;
+  temp: number;
+  feels_like: number;
+  pressure: number;
+  humidity: number;
+  dew_point: number;
+  clouds: number;
+  visibility?: number;
+  wind_speed: number;
+  wind_deg: number;
+  weather: Array<{ id: number; main: string; description: string; icon: string }>;
+  pop?: number;
+}
+
+export interface OneCallData {
+  lat: number;
+  lon: number;
+  timezone: string;
+  timezone_offset: number;
+  hourly?: OneCallHourly[];
+  alerts?: OneCallAlert[];
+}
+
 export const weatherService = {
   async getCurrentWeather(lat: number, lon: number): Promise<WeatherData> {
     const response = await fetch(
@@ -167,6 +200,29 @@ export const weatherService = {
       throw new Error('Failed to fetch air quality data');
     }
     return response.json();
+  },
+
+  // OpenWeather One Call (for hourly and alerts)
+  async getOneCall(lat: number, lon: number): Promise<OneCallData> {
+    const response = await fetch(
+      `${BASE_URL}/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${API_KEY}&units=metric`
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch onecall data');
+    }
+    return response.json();
+  },
+
+  // Return the next 24 hourly entries (or fewer if not available)
+  async getHourly24(lat: number, lon: number) {
+    const data = await this.getOneCall(lat, lon);
+    return (data.hourly || []).slice(0, 24);
+  },
+
+  // Government / official alerts (OpenWeather may include 'alerts' in OneCall)
+  async getGovernmentAlerts(lat: number, lon: number) {
+    const data = await this.getOneCall(lat, lon);
+    return data.alerts || [];
   },
 
   async searchLocations(query: string): Promise<LocationData[]> {
