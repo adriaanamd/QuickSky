@@ -1,4 +1,6 @@
-const fetch = require('node-fetch');
+// Use the global fetch provided by Node 18+ in Netlify Functions runtime.
+// Avoid requiring 'node-fetch' which may be ESM-only and lead to runtime import issues.
+const fetch = globalThis.fetch;
 
 // Environment variables expected:
 // GITHUB_TOKEN - Personal access token with repo scope to commit a file
