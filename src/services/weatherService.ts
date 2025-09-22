@@ -234,9 +234,21 @@ export const weatherService = {
 
   // Government / official alerts (OpenWeather may include 'alerts' in OneCall)
   async getGovernmentAlerts(lat: number, lon: number) {
+    // Prefer OneCall alerts when available
     const data = await this.getOneCall(lat, lon);
-    if (!data) return [];
-    return data.alerts || [];
+    if (data && data.alerts && data.alerts.length) return data.alerts;
+
+    // Fallback: fetch persisted webhook alerts from our Netlify function
+    try {
+      const res = await fetch('/.netlify/functions/owm-alerts');
+      if (!res.ok) return [];
+      type StoredAlert = { received_at: number; payload: { alert?: OneCallAlert } };
+      const arr = (await res.json()) as StoredAlert[];
+      // Map to OneCallAlert-like objects if possible
+      return arr.map((e) => e.payload?.alert).filter((x): x is OneCallAlert => !!x);
+    } catch (e) {
+      return [];
+    }
   },
 
   async searchLocations(query: string): Promise<LocationData[]> {
