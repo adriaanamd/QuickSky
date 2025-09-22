@@ -94,7 +94,30 @@
 
   .weather-sunny {
     background: var(--gradient-sunny);
+    position: relative; /* make pseudo-element overlay positioned within this block */
+    isolation: isolate; /* create new stacking context to avoid bleed */
   }
+
+  /* Improve contrast on sunny backgrounds by adding a subtle dark overlay. */
+  .weather-sunny::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0,0,0,0.08), rgba(0,0,0,0.12));
+    pointer-events: none;
+    z-index: 14; /* place above weather overlays (z-index:10) but below content (z-index:20) */
+  }
+
+  /* Ensure main content text sits above the overlay */
+  .weather-sunny > * {
+    position: relative;
+    z-index: 20;
+  }
+
+  /* Increase contrast for headings and important values on sunny background */
+  .weather-sunny .text-white { color: #fff; }
+  .weather-sunny .text-gray-300 { color: rgba(255,255,255,0.9); }
+  .weather-sunny .text-gray-200 { color: rgba(255,255,255,0.85); }
 
   .weather-cloudy {
     background: var(--gradient-cloudy);
