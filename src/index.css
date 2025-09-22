@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Weather App Design System - All colors, gradients, fonts, etc defined here */
+
+@layer base {
+  :root {
+    /* Base weather theme colors */
+    --background: 210 30% 8%;
+    --foreground: 210 40% 98%;
+
+    /* Weather gradient backgrounds */
+    --sunny-from: 45 100% 70%;
+    --sunny-to: 35 100% 50%;
+    --cloudy-from: 210 15% 60%;
+    --cloudy-to: 210 15% 40%;
+    --rainy-from: 210 50% 40%;
+    --rainy-to: 220 60% 20%;
+    --stormy-from: 240 30% 20%;
+    --stormy-to: 250 40% 10%;
+    --clear-night-from: 240 40% 15%;
+    --clear-night-to: 260 50% 8%;
+
+    /* Glass morphism card backgrounds */
+    --card: 210 30% 12%;
+    --card-foreground: 210 40% 98%;
+    --card-glass: 210 30% 15%;
+    --card-border: 210 30% 25%;
+
+    --popover: 210 30% 12%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Weather-themed primary colors */
+    --primary: 200 100% 60%;
+    --primary-foreground: 210 40% 98%;
+    --primary-glow: 200 100% 70%;
+
+    /* Weather accent colors */
+    --secondary: 210 30% 20%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 210 30% 18%;
+    --muted-foreground: 210 20% 70%;
+
+    --accent: 45 100% 65%;
+    --accent-foreground: 210 30% 8%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 210 30% 25%;
+    --input: 210 30% 15%;
+    --ring: 200 100% 60%;
+
+    --radius: 1rem;
+
+    /* Weather-specific design tokens */
+    --gradient-sunny: linear-gradient(135deg, hsl(var(--sunny-from)), hsl(var(--sunny-to)));
+    --gradient-cloudy: linear-gradient(135deg, hsl(var(--cloudy-from)), hsl(var(--cloudy-to)));
+    --gradient-rainy: linear-gradient(135deg, hsl(var(--rainy-from)), hsl(var(--rainy-to)));
+    --gradient-stormy: linear-gradient(135deg, hsl(var(--stormy-from)), hsl(var(--stormy-to)));
+    --gradient-clear-night: linear-gradient(135deg, hsl(var(--clear-night-from)), hsl(var(--clear-night-to)));
+
+    /* Glass morphism effects */
+    --glass-bg: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+    /* Weather animations */
+    --transition-weather: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Weather-specific utility classes */
+@layer utilities {
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .weather-sunny {
+    background: var(--gradient-sunny);
+  }
+
+  .weather-cloudy {
+    background: var(--gradient-cloudy);
+  }
+
+  .weather-rainy {
+    background: var(--gradient-rainy);
+  }
+
+  .weather-stormy {
+    background: var(--gradient-stormy);
+  }
+
+  .weather-clear-night {
+    background: var(--gradient-clear-night);
+  }
+
+  .transition-weather {
+    transition: var(--transition-weather);
+  }
+
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+}
