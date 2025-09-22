@@ -1,4 +1,6 @@
-const API_KEY = 'a8bd9f3a9150511a5290e28d6cfad47a';
+// Prefer API key from environment for production (Vite uses VITE_ prefix), fall back to the
+// existing hard-coded value for local development if not provided.
+const API_KEY = (import.meta.env.VITE_OPENWEATHER_API_KEY as string) || 'a8bd9f3a9150511a5290e28d6cfad47a';
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
 const GEO_URL = 'https://api.openweathermap.org/geo/1.0';
 
