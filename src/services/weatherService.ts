@@ -2,6 +2,8 @@
 // existing hard-coded value for local development if not provided.
 const API_KEY = (import.meta.env.VITE_OPENWEATHER_API_KEY as string) || 'a8bd9f3a9150511a5290e28d6cfad47a';
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+// One Call API v3 uses a different base path. Use it for OneCall requests (current/uvi, hourly, alerts).
+const ONECALL_URL = 'https://api.openweathermap.org/data/3.0';
 const GEO_URL = 'https://api.openweathermap.org/geo/1.0';
 
 export interface WeatherData {
@@ -221,9 +223,10 @@ export const weatherService = {
   // OpenWeather One Call (for hourly and alerts)
   async getOneCall(lat: number, lon: number): Promise<OneCallData | null> {
     try {
-      const response = await fetch(
-        `${BASE_URL}/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${API_KEY}&units=metric`
-      );
+        // Use One Call 3.0 endpoint which exposes `current.uvi` and newer payloads
+        const response = await fetch(
+          `${ONECALL_URL}/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${API_KEY}&units=metric`
+        );
 
       if (!response.ok) {
         // Return null so callers can fallback instead of throwing and spamming console
