@@ -300,11 +300,10 @@ const WeatherApp = () => {
                   placeholder="Search city..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 bg-card-glass border-card-border text-white placeholder:text-gray-400 w-full sm:w-64 rounded-full py-2"
+                  className="pl-10 pr-4 bg-card-glass border-card-border text-white placeholder:text-gray-400 w-full sm:w-64 rounded-full h-10"
                 />
                 
                 {/* Search dropdown rendered into a portal to avoid clipping/stacking context issues */}
-+
                 {searchResults.length > 0 && (
                   <SearchResultsPortal
                     containerSelector={() => containerRef.current}
