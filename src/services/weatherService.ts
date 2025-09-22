@@ -258,6 +258,27 @@ export const weatherService = {
     }
   },
 
+  // Get historical hourly UVI values for a past timestamp (timemachine).
+  // This returns the hourly array from the timemachine response (which often includes uvi per hour).
+  // dt must be a UNIX timestamp (seconds) in the past. Many providers limit how far back you can go.
+  async getHistoricalUVRange(lat: number, lon: number, dt: number): Promise<Array<{ dt: number; uvi?: number }>> {
+    try {
+      const url = `${ONECALL_URL}/onecall/timemachine?lat=${lat}&lon=${lon}&dt=${dt}&appid=${API_KEY}&units=metric`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        console.warn('timemachine request failed', res.status, res.statusText);
+        return [];
+      }
+      const data = await res.json();
+      // data.hourly is an array of hourly datapoints; map to dt + uvi
+      const arr = (data.hourly || []).map((h: any) => ({ dt: h.dt, uvi: typeof h.uvi === 'number' ? h.uvi : undefined }));
+      return arr;
+    } catch (e) {
+      console.warn('getHistoricalUVRange error', e);
+      return [];
+    }
+  },
+
   // Return the next 24 hourly entries (or fewer if not available)
   async getHourly24(lat: number, lon: number) {
     const data = await this.getOneCall(lat, lon);
