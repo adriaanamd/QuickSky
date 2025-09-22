@@ -603,7 +603,7 @@ const WeatherApp = () => {
                 {/* Hourly 24h */}
                 <Card className="glass-card border-card-border w-full">
                   <CardHeader>
-                    <CardTitle className="text-white">Next 24 Hours</CardTitle>
+                    <CardTitle className="text-white">Next 8 Hours</CardTitle>
                   </CardHeader>
                   <CardContent>
                     {/* Mobile: horizontal scroll (flex). Desktop: 8-column grid, each tile fills its column so there's no scrollbar and no wasted space. */}
