@@ -3,7 +3,9 @@ import * as React from "react";
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
 const TOAST_LIMIT = 1;
-const TOAST_REMOVE_DELAY = 1000000;
+// Short delay used to remove a toast from memory shortly after it's dismissed.
+// Keep it small so the toast fully disappears within a few seconds.
+const TOAST_REMOVE_DELAY = 4000;
 
 type ToasterToast = ToastProps & {
   id: string;
@@ -155,6 +157,16 @@ function toast({ ...props }: Toast) {
       },
     },
   });
+
+  // Auto-dismiss by default after 3 seconds. Allow overriding via props.duration (ms).
+  const autoMs = (props as any).duration ?? 3000;
+  try {
+    setTimeout(() => {
+      dismiss();
+    }, autoMs);
+  } catch (e) {
+    // ignore timer errors in unusual environments
+  }
 
   return {
     id: id,
