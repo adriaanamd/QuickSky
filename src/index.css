@@ -219,3 +219,33 @@
     100% { transform: translateX(-5%); }
   }
 }
+
+/* Desktop scrollbar polish for horizontal hourly strip */
+@layer utilities {
+  /* Target the hourly horizontal scroller inside cards (uses overflow-x-auto) */
+  .glass-card .overflow-x-auto::-webkit-scrollbar {
+    height: 10px; /* horizontal scrollbar height */
+  }
+
+  .glass-card .overflow-x-auto::-webkit-scrollbar-track {
+    background: transparent; /* remove the white track */
+  }
+
+  .glass-card .overflow-x-auto::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.12); /* subtle thumb */
+    border-radius: 9999px;
+    border: 2px solid transparent; /* keep thumb sizing consistent */
+    background-clip: padding-box;
+  }
+
+  /* Firefox scrollbar settings */
+  .glass-card .overflow-x-auto {
+    scrollbar-color: rgba(255,255,255,0.12) transparent; /* thumb then track */
+    scrollbar-width: thin;
+  }
+
+  /* Hide the track background when the scrollbar isn't active on Windows (fallback) */
+  .glass-card .overflow-x-auto::-webkit-scrollbar-track-piece {
+    background: transparent;
+  }
+}
