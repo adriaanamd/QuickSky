@@ -203,25 +203,37 @@ export const weatherService = {
   },
 
   // OpenWeather One Call (for hourly and alerts)
-  async getOneCall(lat: number, lon: number): Promise<OneCallData> {
-    const response = await fetch(
-      `${BASE_URL}/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${API_KEY}&units=metric`
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch onecall data');
+  async getOneCall(lat: number, lon: number): Promise<OneCallData | null> {
+    try {
+      const response = await fetch(
+        `${BASE_URL}/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${API_KEY}&units=metric`
+      );
+
+      if (!response.ok) {
+        // Return null so callers can fallback instead of throwing and spamming console
+        // Log a concise message for debugging (includes status)
+        console.warn(`OneCall request failed: ${response.status} ${response.statusText}`);
+        return null;
+      }
+
+      return response.json();
+    } catch (err) {
+      console.warn('OneCall fetch error', err);
+      return null;
     }
-    return response.json();
   },
 
   // Return the next 24 hourly entries (or fewer if not available)
   async getHourly24(lat: number, lon: number) {
     const data = await this.getOneCall(lat, lon);
+    if (!data || !data.hourly) return [];
     return (data.hourly || []).slice(0, 24);
   },
 
   // Government / official alerts (OpenWeather may include 'alerts' in OneCall)
   async getGovernmentAlerts(lat: number, lon: number) {
     const data = await this.getOneCall(lat, lon);
+    if (!data) return [];
     return data.alerts || [];
   },
 
