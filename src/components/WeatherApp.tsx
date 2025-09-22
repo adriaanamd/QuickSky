@@ -119,36 +119,67 @@ const WeatherApp = () => {
       setCurrentWeather(weatherData);
       setForecast(forecastData);
       setAirQuality(airQualityData);
-      // fetch OneCall hourly and alerts
+      // Prefer a single OneCall request and derive hourly, alerts and UV index from it.
       try {
-        const hourly = await weatherService.getHourly24(lat, lon);
-        // If OneCall returned useful hourly data, use it. Otherwise we'll fallback
-        // to deriving an approximate 24h series from the 3-hour forecast entries.
-        if (hourly && hourly.length) {
-          setOneCallHourly24(hourly);
-        } else if (forecastData && forecastData.list && forecastData.list.length) {
-          // derive ~24h from forecast (8 * 3h = 24h)
-          const derived = forecastData.list.slice(0, 8).map((f) => ({
-            dt: f.dt,
-            temp: f.main.temp,
-            feels_like: f.main.feels_like,
-            pressure: f.main.pressure,
-            humidity: f.main.humidity,
-            dew_point: 0,
-            clouds: f.clouds.all,
-            visibility: f.visibility,
-            wind_speed: f.wind.speed,
-            wind_deg: f.wind.deg,
-            weather: f.weather,
-            pop: f.pop,
-          }));
-          setOneCallHourly24(derived as OneCallHourly[]);
+        const oneCall = await weatherService.getOneCall(lat, lon);
+        if (oneCall) {
+          // hourly may be undefined — guard it
+          const hourlyArr = (oneCall.hourly || []).slice(0, 8) as OneCallHourly[];
+          setOneCallHourly24(hourlyArr && hourlyArr.length ? hourlyArr : null);
+
+          setGovAlerts(oneCall.alerts && oneCall.alerts.length ? oneCall.alerts : null);
+          // Use the service helper for UV for clarity (but still accept current.uvi here)
+          try {
+            const u = await weatherService.getUV(lat, lon);
+            setUvIndex(u);
+          } catch (e) {
+            const current = (oneCall as any).current;
+            setUvIndex(current?.uvi ?? null);
+          }
         } else {
-          setOneCallHourly24(null);
+          // OneCall unavailable — fallback to prior logic
+          try {
+            const hourly = await weatherService.getHourly24(lat, lon);
+            if (hourly && hourly.length) {
+              setOneCallHourly24(hourly);
+            } else if (forecastData && forecastData.list && forecastData.list.length) {
+              const derived = forecastData.list.slice(0, 8).map((f) => ({
+                dt: f.dt,
+                temp: f.main.temp,
+                feels_like: f.main.feels_like,
+                pressure: f.main.pressure,
+                humidity: f.main.humidity,
+                dew_point: 0,
+                clouds: f.clouds.all,
+                visibility: f.visibility,
+                wind_speed: f.wind.speed,
+                wind_deg: f.wind.deg,
+                weather: f.weather,
+                pop: f.pop,
+              }));
+              setOneCallHourly24(derived as OneCallHourly[]);
+            } else {
+              setOneCallHourly24(null);
+            }
+          } catch (e) {
+            console.warn('OneCall hourly fetch failed (fallback)', e);
+            setOneCallHourly24(null);
+          }
+
+          try {
+            const alerts = await weatherService.getGovernmentAlerts(lat, lon);
+            setGovAlerts(alerts);
+          } catch (e) {
+            console.warn('OneCall alerts fetch failed (fallback)', e);
+            setGovAlerts(null);
+          }
+
+          // can't get UV without OneCall
+          setUvIndex(null);
         }
       } catch (e) {
-        console.warn('OneCall hourly fetch failed', e);
-        // fallback to forecast-derived hourly
+        console.warn('OneCall request error', e);
+        // final fallback: derive from forecast and attempt stored alerts
         if (forecastData && forecastData.list && forecastData.list.length) {
           const derived = forecastData.list.slice(0, 8).map((f) => ({
             dt: f.dt,
@@ -168,23 +199,14 @@ const WeatherApp = () => {
         } else {
           setOneCallHourly24(null);
         }
-      }
 
-      try {
-        const alerts = await weatherService.getGovernmentAlerts(lat, lon);
-        setGovAlerts(alerts);
-      } catch (e) {
-        console.warn('OneCall alerts fetch failed', e);
-        setGovAlerts(null);
-      }
+        try {
+          const alerts = await weatherService.getGovernmentAlerts(lat, lon);
+          setGovAlerts(alerts);
+        } catch (e) {
+          setGovAlerts(null);
+        }
 
-      // Fetch OneCall current data to get the UV index (if available)
-      try {
-        const oneCall = await weatherService.getOneCall(lat, lon);
-        const current = (oneCall as any)?.current;
-        setUvIndex(current?.uvi ?? null);
-      } catch (e) {
-        console.warn('Failed to fetch OneCall current for UV index', e);
         setUvIndex(null);
       }
       
