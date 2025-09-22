@@ -119,4 +119,80 @@
   .transition-smooth {
     transition: var(--transition-smooth);
   }
+
+  /* Weather animation overlays (subtle) */
+  .weather-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  /* Fog bands */
+  .fog-overlay .fog-band {
+    position: absolute;
+    left: -30%;
+    width: 160%;
+    height: 40%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02), rgba(255,255,255,0.06));
+    filter: blur(22px);
+    transform: translateY(0);
+    opacity: 0.95;
+    animation: fog-drift 40s linear infinite;
+  }
+
+  .fog-overlay .fog-band.band-2 {
+    top: 40%;
+    height: 30%;
+    animation-duration: 60s;
+    opacity: 0.85;
+  }
+
+  .fog-overlay .fog-band.band-1 {
+    top: 10%;
+  }
+
+  @keyframes fog-drift {
+    0% { transform: translateX(-10%); }
+    50% { transform: translateX(10%); }
+    100% { transform: translateX(-10%); }
+  }
+
+  /* Rain overlay - subtle falling streaks */
+  .rain-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient( -65deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 8px );
+    background-size: 6px 20px;
+    opacity: 0.75;
+    mix-blend-mode: screen;
+    animation: rain-fall 0.6s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rain-fall {
+    from { background-position: 0 0; }
+    to { background-position: -20px 20px; }
+  }
+
+  /* Cloud layer - soft drifting blobs */
+  .cloud-layer .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.08);
+    filter: blur(32px);
+    border-radius: 50%;
+    opacity: 0.95;
+    animation: cloud-drift 50s linear infinite;
+  }
+
+  .cloud-layer .cloud.c1 { width: 420px; height: 160px; top: 8%; left: -10%; animation-duration: 60s; }
+  .cloud-layer .cloud.c2 { width: 300px; height: 120px; top: 30%; left: -20%; animation-duration: 80s; opacity: 0.8; }
+  .cloud-layer .cloud.c3 { width: 500px; height: 180px; top: 55%; left: -30%; animation-duration: 100s; opacity: 0.7; }
+
+  @keyframes cloud-drift {
+    0% { transform: translateX(-5%); }
+    50% { transform: translateX(5%); }
+    100% { transform: translateX(-5%); }
+  }
 }

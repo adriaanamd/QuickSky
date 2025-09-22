@@ -195,7 +195,7 @@ const WeatherApp = () => {
   // Load current location weather on mount
   useEffect(() => {
     getCurrentLocationWeather();
-  }, [/* intentionally run once on mount */]);
+  }, [getCurrentLocationWeather]);
 
   // Portal component for search results
   function SearchResultsPortal({
@@ -287,6 +287,40 @@ const WeatherApp = () => {
 
   return (
     <div className={`min-h-screen transition-weather ${weatherBackground}`}>
+      {/* Weather overlays (fog, clouds, rain) - placed behind UI */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} aria-hidden>
+        {currentWeather && (() => {
+          const main = currentWeather.weather[0]?.main.toLowerCase();
+          if (main === 'mist' || main === 'haze' || main === 'fog') {
+            return (
+              <div className="weather-overlay fog-overlay">
+                <div className="fog-band band-1" />
+                <div className="fog-band band-2" />
+              </div>
+            );
+          }
+
+          if (main === 'rain' || main === 'drizzle') {
+            return (
+              <div className="weather-overlay rain-overlay" />
+            );
+          }
+
+          if (main === 'clouds') {
+            return (
+              <div className="weather-overlay cloud-layer">
+                <div className="cloud c1" />
+                <div className="cloud c2" />
+                <div className="cloud c3" />
+              </div>
+            );
+          }
+
+          return null;
+        })()}
+      </div>
+
+      <div style={{ position: 'relative', zIndex: 20 }}>
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         {/* Header */}
         <div className="glass-card rounded-2xl p-6 mb-6">
@@ -532,6 +566,7 @@ const WeatherApp = () => {
             </Button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );
