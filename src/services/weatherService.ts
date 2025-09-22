@@ -171,6 +171,20 @@ export interface OneCallData {
   timezone_offset: number;
   hourly?: OneCallHourly[];
   alerts?: OneCallAlert[];
+  current?: {
+    dt?: number;
+    temp?: number;
+    feels_like?: number;
+    pressure?: number;
+    humidity?: number;
+    dew_point?: number;
+    clouds?: number;
+    visibility?: number;
+    wind_speed?: number;
+    wind_deg?: number;
+    uvi?: number;
+    weather?: Array<{ id: number; main: string; description: string; icon: string }>;
+  };
 }
 
 export const weatherService = {
@@ -221,6 +235,22 @@ export const weatherService = {
       return response.json();
     } catch (err) {
       console.warn('OneCall fetch error', err);
+      return null;
+    }
+  },
+
+  // Convenience: return the current UV index (uVI) when available
+  async getUV(lat: number, lon: number): Promise<number | null> {
+    try {
+      const data = await this.getOneCall(lat, lon);
+      if (!data) return null;
+      // current may be missing in some OneCall responses
+      const current = (data as any).current;
+      if (!current) return null;
+      // uvi (sometimes spelled uvi) is expected to be a number
+      return typeof current.uvi === 'number' ? current.uvi : null;
+    } catch (e) {
+      console.warn('getUV error', e);
       return null;
     }
   },
