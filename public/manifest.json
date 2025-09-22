@@ -1,7 +1,7 @@
 {
-  "name": "WeatherPro - PWA Weather App",
-  "short_name": "WeatherPro",
-  "description": "A beautiful Progressive Web App for weather forecasting with advanced features",
+  "name": "QuickSky - PWA Weather App",
+  "short_name": "QuickSky",
+  "description": "Quick way to check weather with NO bloatware!",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
