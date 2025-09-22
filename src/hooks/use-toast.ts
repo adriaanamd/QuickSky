@@ -134,7 +134,7 @@ function dispatch(action: Action) {
   });
 }
 
-type Toast = Omit<ToasterToast, "id">;
+type Toast = Omit<ToasterToast, "id"> & { duration?: number };
 
 function toast({ ...props }: Toast) {
   const id = genId();
@@ -159,11 +159,17 @@ function toast({ ...props }: Toast) {
   });
 
   // Auto-dismiss by default after 3 seconds. Allow overriding via props.duration (ms).
-  const autoMs = (props as any).duration ?? 3000;
+  // Use the shared toastTimeouts map so dismiss/remove timers are tracked and
+  // don't conflict with the removal queue.
+  const autoMs = props.duration ?? 3000;
   try {
-    setTimeout(() => {
-      dismiss();
-    }, autoMs);
+    if (!toastTimeouts.has(id)) {
+      const t = setTimeout(() => {
+        // Dismiss (triggers addToRemoveQueue which will remove later)
+        dismiss();
+      }, autoMs);
+      toastTimeouts.set(id, t as unknown as ReturnType<typeof setTimeout>);
+    }
   } catch (e) {
     // ignore timer errors in unusual environments
   }
@@ -178,6 +184,9 @@ function toast({ ...props }: Toast) {
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState);
 
+  // Only subscribe once on mount/unmount. Previously this used `state` in the
+  // dependency array which caused the setter to be re-registered on every
+  // state change leading to duplicate listeners and unexpected behaviour.
   React.useEffect(() => {
     listeners.push(setState);
     return () => {
@@ -186,7 +195,7 @@ function useToast() {
         listeners.splice(index, 1);
       }
     };
-  }, [state]);
+  }, []);
 
   return {
     ...state,
