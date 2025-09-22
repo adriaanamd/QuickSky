@@ -38,6 +38,7 @@ const WeatherApp = () => {
   const [airQuality, setAirQuality] = useState<AirQualityData | null>(null);
   const [oneCallHourly24, setOneCallHourly24] = useState<OneCallHourly[] | null>(null);
   const [govAlerts, setGovAlerts] = useState<OneCallAlert[] | null>(null);
+  const [uvIndex, setUvIndex] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<LocationData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -175,6 +176,16 @@ const WeatherApp = () => {
       } catch (e) {
         console.warn('OneCall alerts fetch failed', e);
         setGovAlerts(null);
+      }
+
+      // Fetch OneCall current data to get the UV index (if available)
+      try {
+        const oneCall = await weatherService.getOneCall(lat, lon);
+        const current = (oneCall as any)?.current;
+        setUvIndex(current?.uvi ?? null);
+      } catch (e) {
+        console.warn('Failed to fetch OneCall current for UV index', e);
+        setUvIndex(null);
       }
       
       toast({
@@ -588,25 +599,29 @@ const WeatherApp = () => {
                   </CardContent>
                 </Card>
 
-                {/* Government Alerts */}
+                {/* UV Index */}
                 <Card className="glass-card border-card-border w-full">
                   <CardHeader>
-                    <CardTitle className="text-white">Government Alerts</CardTitle>
+                    <CardTitle className="text-white">UV Index</CardTitle>
                   </CardHeader>
                   <CardContent>
-                      {govAlerts && govAlerts.length ? (
-                    <div className="space-y-3">
-                      {govAlerts.map((a: OneCallAlert, idx: number) => (
-                        <div key={idx} className="p-3 glass-card rounded-lg">
-                            <div className="font-semibold text-white">{a.event || 'Alert'}</div>
-                            <div className="text-sm text-gray-300">{a.sender_name}</div>
-                            <div className="text-sm text-gray-200 mt-2 whitespace-pre-wrap">{a.description}</div>
-                            <div className="text-xs text-gray-300 mt-1">Valid: {new Date((a.start||0)*1000).toLocaleString()} — {new Date((a.end||0)*1000).toLocaleString()}</div>
+                    {uvIndex !== null ? (
+                      <div className="flex items-center gap-4">
+                        <div className="flex flex-col items-center justify-center">
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold ${
+                              uvIndex < 3 ? 'bg-green-500' : uvIndex < 6 ? 'bg-yellow-500' : uvIndex < 8 ? 'bg-orange-500' : uvIndex < 11 ? 'bg-red-500' : 'bg-purple-600'
+                            }`}>
+                            {uvIndex}
                           </div>
-                        ))}
+                          <div className="text-sm text-gray-300 mt-2">
+                            {uvIndex < 3 ? 'Low' : uvIndex < 6 ? 'Moderate' : uvIndex < 8 ? 'High' : uvIndex < 11 ? 'Very High' : 'Extreme'}
+                          </div>
+                        </div>
+
+                        <div className="text-sm text-gray-200">UV index measures the intensity of ultraviolet radiation from the sun. Take sun protection precautions when levels are high.</div>
                       </div>
                     ) : (
-                      <div className="text-gray-300">No active government alerts</div>
+                      <div className="text-gray-300">UV data not available</div>
                     )}
                   </CardContent>
                 </Card>
