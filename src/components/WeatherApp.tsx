@@ -291,7 +291,7 @@ const WeatherApp = () => {
         {/* Header */}
         <div className="glass-card rounded-2xl p-6 mb-6">
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-            <h1 className="text-3xl font-bold text-white">WeatherPro</h1>
+            <h1 className="text-3xl font-bold text-white">QuickSky</h1>
             
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <div className="relative" ref={containerRef}>
