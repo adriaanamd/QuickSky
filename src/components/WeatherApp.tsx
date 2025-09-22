@@ -39,6 +39,8 @@ const WeatherApp = () => {
   const [oneCallHourly24, setOneCallHourly24] = useState<OneCallHourly[] | null>(null);
   const [govAlerts, setGovAlerts] = useState<OneCallAlert[] | null>(null);
   const [uvIndex, setUvIndex] = useState<number | null>(null);
+  const [historicalUV, setHistoricalUV] = useState<Array<{ dt: number; uvi?: number }>>([]);
+  const [loadingHistoricalUV, setLoadingHistoricalUV] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<LocationData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -628,19 +630,46 @@ const WeatherApp = () => {
                   </CardHeader>
                   <CardContent>
                     {uvIndex !== null ? (
-                      <div className="flex items-center gap-4">
-                        <div className="flex flex-col items-center justify-center">
-                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold ${
-                              uvIndex < 3 ? 'bg-green-500' : uvIndex < 6 ? 'bg-yellow-500' : uvIndex < 8 ? 'bg-orange-500' : uvIndex < 11 ? 'bg-red-500' : 'bg-purple-600'
-                            }`}>
-                            {uvIndex}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-4">
+                          <div className="flex flex-col items-center justify-center">
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold ${
+                                uvIndex < 3 ? 'bg-green-500' : uvIndex < 6 ? 'bg-yellow-500' : uvIndex < 8 ? 'bg-orange-500' : uvIndex < 11 ? 'bg-red-500' : 'bg-purple-600'
+                              }`}>
+                              {uvIndex}
+                            </div>
+                            <div className="text-sm text-gray-300 mt-2">
+                              {uvIndex < 3 ? 'Low' : uvIndex < 6 ? 'Moderate' : uvIndex < 8 ? 'High' : uvIndex < 11 ? 'Very High' : 'Extreme'}
+                            </div>
                           </div>
-                          <div className="text-sm text-gray-300 mt-2">
-                            {uvIndex < 3 ? 'Low' : uvIndex < 6 ? 'Moderate' : uvIndex < 8 ? 'High' : uvIndex < 11 ? 'Very High' : 'Extreme'}
-                          </div>
+
+                          <div className="text-sm text-gray-200">UV index measures the intensity of ultraviolet radiation from the sun. Take sun protection precautions when levels are high.</div>
                         </div>
 
-                        <div className="text-sm text-gray-200">UV index measures the intensity of ultraviolet radiation from the sun. Take sun protection precautions when levels are high.</div>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" onClick={async () => {
+                            if (!currentWeather) return;
+                            setLoadingHistoricalUV(true);
+                            const lat = currentWeather.coord.lat;
+                            const lon = currentWeather.coord.lon;
+                            // Request timemachine for ~24 hours ago
+                            const ts = Math.floor(Date.now() / 1000) - 86400;
+                            const arr = await weatherService.getHistoricalUVRange(lat, lon, ts);
+                            setHistoricalUV(arr);
+                            setLoadingHistoricalUV(false);
+                          }}>{loadingHistoricalUV ? 'Loading...' : 'Show last 24h'}</Button>
+
+                          {historicalUV && historicalUV.length > 0 && (
+                            <div className="flex gap-2 overflow-x-auto py-2">
+                              {historicalUV.map((h) => (
+                                <div key={h.dt} className="glass-card p-2 rounded-md text-center min-w-[72px]">
+                                  <div className="text-xs text-gray-200">{new Date(h.dt * 1000).toLocaleTimeString([], { hour: '2-digit' })}</div>
+                                  <div className="font-semibold text-white">{typeof h.uvi === 'number' ? h.uvi : '-'}</div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <div className="text-gray-300">UV data not available</div>
