@@ -2,74 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Weather App Design System - All colors, gradients, fonts, etc defined here */
+/* Weather App Design System - Dark Tinted Editorial Palette */
 
 @layer base {
   :root {
-    /* Base weather theme colors */
-    --background: 210 30% 8%;
-    --foreground: 210 40% 98%;
+    /* Very dark tinted gray base (never pure black) */
+    --background: 220 14% 9%;       /* #14161B */
+    --foreground: 220 20% 94%;      /* #EDF0F5 */
 
-    /* Weather gradient backgrounds */
-    --sunny-from: 45 100% 70%;
-    --sunny-to: 35 100% 50%;
-    --cloudy-from: 210 15% 60%;
-    --cloudy-to: 210 15% 40%;
-    --rainy-from: 210 50% 40%;
-    --rainy-to: 220 60% 20%;
-    --stormy-from: 240 30% 20%;
-    --stormy-to: 250 40% 10%;
-    --clear-night-from: 240 40% 15%;
-    --clear-night-to: 260 50% 8%;
+    /* Cards lifted one step lighter than canvas */
+    --card: 220 13% 13%;            /* #1D2028 */
+    --card-foreground: 220 20% 94%;
+    --card-glass: 220 13% 16%;      /* #242832 */
+    --card-border: 220 12% 22%;
 
-    /* Glass morphism card backgrounds */
-    --card: 210 30% 12%;
-    --card-foreground: 210 40% 98%;
-    --card-glass: 210 30% 15%;
-    --card-border: 210 30% 25%;
+    --popover: 220 13% 14%;
+    --popover-foreground: 220 20% 94%;
 
-    --popover: 210 30% 12%;
-    --popover-foreground: 210 40% 98%;
+    /* Restrained slate-sky accent */
+    --primary: 210 60% 62%;
+    --primary-foreground: 220 16% 10%;
+    --primary-glow: 210 55% 74%;
 
-    /* Weather-themed primary colors */
-    --primary: 200 100% 60%;
-    --primary-foreground: 210 40% 98%;
-    --primary-glow: 200 100% 70%;
+    --secondary: 220 12% 17%;
+    --secondary-foreground: 220 16% 85%;
 
-    /* Weather accent colors */
-    --secondary: 210 30% 20%;
-    --secondary-foreground: 210 40% 98%;
+    --muted: 220 12% 16%;
+    --muted-foreground: 220 10% 58%;
 
-    --muted: 210 30% 18%;
-    --muted-foreground: 210 20% 70%;
+    --accent: 38 78% 64%;
+    --accent-foreground: 220 16% 10%;
 
-    --accent: 45 100% 65%;
-    --accent-foreground: 210 30% 8%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 220 20% 96%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 210 30% 25%;
-    --input: 210 30% 15%;
-    --ring: 200 100% 60%;
+    --border: 220 12% 20%;
+    --input: 220 13% 15%;
+    --ring: 210 50% 58%;
 
     --radius: 1rem;
 
-    /* Weather-specific design tokens */
-    --gradient-sunny: linear-gradient(135deg, hsl(var(--sunny-from)), hsl(var(--sunny-to)));
-    --gradient-cloudy: linear-gradient(135deg, hsl(var(--cloudy-from)), hsl(var(--cloudy-to)));
-    --gradient-rainy: linear-gradient(135deg, hsl(var(--rainy-from)), hsl(var(--rainy-to)));
-    --gradient-stormy: linear-gradient(135deg, hsl(var(--stormy-from)), hsl(var(--stormy-to)));
-    --gradient-clear-night: linear-gradient(135deg, hsl(var(--clear-night-from)), hsl(var(--clear-night-to)));
+    /* Surface tokens for lifted dark-mode cards & nested tiles */
+    --surface-card: rgba(29, 32, 40, 0.82);
+    --surface-tile: rgba(38, 42, 52, 0.72);
+    --surface-border: rgba(255, 255, 255, 0.075);
+    --surface-tile-border: rgba(255, 255, 255, 0.055);
+    --surface-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
 
-    /* Glass morphism effects */
-    --glass-bg: rgba(255, 255, 255, 0.1);
-    --glass-border: rgba(255, 255, 255, 0.2);
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-
-    /* Weather animations */
-    --transition-weather: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Weather transitions */
+    --transition-weather: background 0.8s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s ease;
+    --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
@@ -79,60 +61,87 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
-/* Weather-specific utility classes */
 @layer utilities {
+  /* Lifted one-step-lighter dark card surface */
   .glass-card {
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
+    background: var(--surface-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
   }
 
+  /* Nested sub-tile inside cards */
+  .surface-tile {
+    background: var(--surface-tile);
+    border: 1px solid var(--surface-tile-border);
+  }
+
+  /* Sunny: very dark warm-tinted charcoal with rich golden-amber solar corona */
   .weather-sunny {
-    background: var(--gradient-sunny);
-    position: relative; /* make pseudo-element overlay positioned within this block */
-    isolation: isolate; /* create new stacking context to avoid bleed */
+    background-color: #161412;
+    background-image:
+      radial-gradient(circle at 82% 10%, rgba(245, 178, 72, 0.26) 0%, rgba(217, 130, 43, 0.11) 28%, transparent 62%),
+      radial-gradient(ellipse at 25% 0%, rgba(235, 165, 70, 0.10) 0%, transparent 55%),
+      linear-gradient(180deg, #1d1914 0%, #151413 55%, #131314 100%);
+    --surface-card: rgba(33, 30, 27, 0.80);
+    --surface-tile: rgba(44, 40, 35, 0.68);
+    --surface-border: rgba(251, 198, 110, 0.12);
+    --surface-tile-border: rgba(251, 198, 110, 0.08);
   }
 
-  /* Improve contrast on sunny backgrounds by adding a subtle dark overlay. */
-  .weather-sunny::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(rgba(0,0,0,0.08), rgba(0,0,0,0.12));
-    pointer-events: none;
-    z-index: 14; /* place above weather overlays (z-index:10) but below content (z-index:20) */
-  }
-
-  /* Ensure main content text sits above the overlay */
-  .weather-sunny > * {
-    position: relative;
-    z-index: 20;
-  }
-
-  /* Increase contrast for headings and important values on sunny background */
-  .weather-sunny .text-white { color: #fff; }
-  .weather-sunny .text-gray-300 { color: rgba(255,255,255,0.9); }
-  .weather-sunny .text-gray-200 { color: rgba(255,255,255,0.85); }
-
+  /* Cloudy: very dark misted cool-gray with soft overcast silver atmospheric gradient */
   .weather-cloudy {
-    background: var(--gradient-cloudy);
+    background-color: #16191f;
+    background-image:
+      radial-gradient(ellipse at 50% -5%, rgba(168, 182, 204, 0.16) 0%, rgba(130, 145, 168, 0.07) 42%, transparent 72%),
+      radial-gradient(ellipse at 85% 25%, rgba(150, 165, 188, 0.10) 0%, transparent 50%),
+      linear-gradient(180deg, #1d2129 0%, #16191f 58%, #14171c 100%);
+    --surface-card: rgba(32, 36, 44, 0.82);
+    --surface-tile: rgba(41, 46, 56, 0.72);
+    --surface-border: rgba(210, 220, 238, 0.085);
+    --surface-tile-border: rgba(210, 220, 238, 0.06);
   }
 
+  /* Rainy: very dark slate-blue tinted gray */
   .weather-rainy {
-    background: var(--gradient-rainy);
+    background-color: #11161e;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(92, 134, 186, 0.16) 0%, rgba(62, 98, 145, 0.06) 45%, transparent 75%),
+      linear-gradient(180deg, #161d28 0%, #121720 55%, #10141b 100%);
+    --surface-card: rgba(25, 31, 41, 0.80);
+    --surface-tile: rgba(34, 42, 55, 0.68);
+    --surface-border: rgba(145, 185, 235, 0.10);
+    --surface-tile-border: rgba(145, 185, 235, 0.07);
   }
 
+  /* Stormy / Thunderstorm / Typhoon: deep storm-slate tinted gray */
   .weather-stormy {
-    background: var(--gradient-stormy);
+    background-color: #0f1219;
+    background-image:
+      radial-gradient(ellipse at 35% 0%, rgba(105, 122, 178, 0.15) 0%, rgba(64, 76, 122, 0.06) 45%, transparent 72%),
+      linear-gradient(180deg, #151924 0%, #10131b 55%, #0e1117 100%);
+    --surface-card: rgba(23, 27, 37, 0.82);
+    --surface-tile: rgba(32, 37, 50, 0.70);
+    --surface-border: rgba(155, 170, 220, 0.10);
+    --surface-tile-border: rgba(155, 170, 220, 0.065);
   }
 
+  /* Clear Night: very dark indigo-slate tinted gray */
   .weather-clear-night {
-    background: var(--gradient-clear-night);
+    background-color: #11141c;
+    background-image:
+      radial-gradient(circle at 80% 12%, rgba(130, 155, 220, 0.14) 0%, rgba(88, 110, 175, 0.05) 35%, transparent 65%),
+      linear-gradient(180deg, #161a26 0%, #12151e 55%, #10131a 100%);
+    --surface-card: rgba(25, 29, 40, 0.82);
+    --surface-tile: rgba(34, 39, 53, 0.70);
+    --surface-border: rgba(165, 185, 235, 0.085);
+    --surface-tile-border: rgba(165, 185, 235, 0.06);
   }
 
   .transition-weather {
@@ -142,109 +151,30 @@
   .transition-smooth {
     transition: var(--transition-smooth);
   }
-
-  /* Weather animation overlays (subtle) */
-  .weather-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 10;
-    overflow: hidden;
-  }
-
-  /* Fog bands */
-  .fog-overlay .fog-band {
-    position: absolute;
-    left: -30%;
-    width: 160%;
-    height: 40%;
-    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02), rgba(255,255,255,0.06));
-    filter: blur(22px);
-    transform: translateY(0);
-    opacity: 0.95;
-    animation: fog-drift 40s linear infinite;
-  }
-
-  .fog-overlay .fog-band.band-2 {
-    top: 40%;
-    height: 30%;
-    animation-duration: 60s;
-    opacity: 0.85;
-  }
-
-  .fog-overlay .fog-band.band-1 {
-    top: 10%;
-  }
-
-  @keyframes fog-drift {
-    0% { transform: translateX(-10%); }
-    50% { transform: translateX(10%); }
-    100% { transform: translateX(-10%); }
-  }
-
-  /* Rain overlay - subtle falling streaks */
-  .rain-overlay {
-    position: absolute;
-    inset: 0;
-    background-image: repeating-linear-gradient( -65deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 8px );
-    background-size: 6px 20px;
-    opacity: 0.75;
-    mix-blend-mode: screen;
-    animation: rain-fall 0.6s linear infinite;
-    pointer-events: none;
-  }
-
-  @keyframes rain-fall {
-    from { background-position: 0 0; }
-    to { background-position: -20px 20px; }
-  }
-
-  /* Cloud layer - soft drifting blobs */
-  .cloud-layer .cloud {
-    position: absolute;
-    background: rgba(255,255,255,0.08);
-    filter: blur(32px);
-    border-radius: 50%;
-    opacity: 0.95;
-    animation: cloud-drift 50s linear infinite;
-  }
-
-  .cloud-layer .cloud.c1 { width: 420px; height: 160px; top: 8%; left: -10%; animation-duration: 60s; }
-  .cloud-layer .cloud.c2 { width: 300px; height: 120px; top: 30%; left: -20%; animation-duration: 80s; opacity: 0.8; }
-  .cloud-layer .cloud.c3 { width: 500px; height: 180px; top: 55%; left: -30%; animation-duration: 100s; opacity: 0.7; }
-
-  @keyframes cloud-drift {
-    0% { transform: translateX(-5%); }
-    50% { transform: translateX(5%); }
-    100% { transform: translateX(-5%); }
-  }
 }
 
-/* Desktop scrollbar polish for horizontal hourly strip */
+/* Desktop scrollbar polish for horizontal strips */
 @layer utilities {
-  /* Target the hourly horizontal scroller inside cards (uses overflow-x-auto) */
   .glass-card .overflow-x-auto::-webkit-scrollbar {
-    height: 10px; /* horizontal scrollbar height */
+    height: 8px;
   }
 
   .glass-card .overflow-x-auto::-webkit-scrollbar-track {
-    background: transparent; /* remove the white track */
+    background: transparent;
   }
 
   .glass-card .overflow-x-auto::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.12); /* subtle thumb */
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 9999px;
-    border: 2px solid transparent; /* keep thumb sizing consistent */
+    border: 2px solid transparent;
     background-clip: padding-box;
   }
 
-  /* Firefox scrollbar settings */
   .glass-card .overflow-x-auto {
-    scrollbar-color: rgba(255,255,255,0.12) transparent; /* thumb then track */
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
     scrollbar-width: thin;
   }
 
-  /* Hide the track background when the scrollbar isn't active on Windows (fallback) */
   .glass-card .overflow-x-auto::-webkit-scrollbar-track-piece {
     background: transparent;
   }
