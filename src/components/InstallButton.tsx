@@ -57,7 +57,7 @@ const InstallButton = () => {
       onClick={handleInstallClick}
       variant="secondary"
       size="sm"
-      className="bg-white/20 hover:bg-white/30 text-white border-white/30"
+      className="bg-card/80 hover:bg-muted text-foreground/80 border border-white/10"
     >
       <Download className="w-4 h-4 mr-2" />
       Install App
